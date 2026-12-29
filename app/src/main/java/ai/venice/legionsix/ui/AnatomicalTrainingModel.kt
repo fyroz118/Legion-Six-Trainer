@@ -32,8 +32,6 @@ fun AnatomicalTrainingModel(
         modifier = modifier,
         factory = { context ->
             TrainingModelSurface(context, mode, paused).apply {
-                setEGLContextClientVersion(2)
-                setRenderer(AnatomyRenderer(mode, paused))
                 renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
             }
         },
@@ -47,7 +45,10 @@ private class TrainingModelSurface(
     paused: Boolean
 ) : GLSurfaceView(context) {
     private val anatomyRenderer = AnatomyRenderer(mode, paused)
-    init { setRenderer(anatomyRenderer) }
+    init {
+        setEGLContextClientVersion(2)
+        setRenderer(anatomyRenderer)
+    }
     fun update(newMode: String, isPaused: Boolean) {
         queueEvent { anatomyRenderer.setState(newMode, isPaused) }
     }
