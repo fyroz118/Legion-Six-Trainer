@@ -1,106 +1,82 @@
 package ai.venice.legionsix.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ai.venice.legionsix.data.Content
 
 @Composable
 fun MapScreen() {
-    var filter by remember { mutableStateOf("ALL") }
-
     ScreenColumn {
         Spacer(Modifier.height(4.dp))
-        Title("Target map")
-        Sub("Separate function from pain.")
+        Title("Movement & combinations")
+        Sub("A non-contact reference for the timed skill rounds.")
 
         Spacer(Modifier.height(14.dp))
         Hero(
-            title = "Pain buys space.\nFunction ends it.",
-            subtitle = "Commit to three — opening, real, insurance.",
-            kicker = "The one principle",
+            title = "Balance. Move. Reset.",
+            subtitle = "Practise in open space or on a heavy bag. The goal is repeatable movement, not impact.",
+            kicker = "Skill standard",
             brush = Ember
         )
 
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("ALL", "FUNCTION", "STRUCTURE", "PAIN").forEach { f ->
-                Chip(
-                    f, filter == f,
-                    when (f) {
-                        "FUNCTION" -> Ink.danger
-                        "STRUCTURE" -> Ink.steel
-                        "PAIN" -> Ink.ash
-                        else -> Ink.amber
-                    }
-                ) { filter = f }
+        SectionHead("Timed combinations")
+        val combos = listOf(
+            "01 · Jab — cross — reset" to "Lead straight, rear straight, return both hands to guard, pause and reset your feet.",
+            "02 · Jab — cross — lead hook — reset" to "Add a compact lead hook through a comfortable range. Keep the movement controlled and avoid over-rotation.",
+            "03 · Jab — step out — cross — reset" to "Take a small balanced angle step between the two straight punches, then recover your stance.",
+            "04 · Double jab — cross — exit step" to "Two light lead-hand straights, one rear straight, then step away and reset."
+        )
+        combos.forEach { (name, description) ->
+            Sheet {
+                Text(name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(5.dp))
+                Text(description, fontSize = 12.sp, lineHeight = 18.sp, color = Ink.muted)
+                Spacer(Modifier.height(5.dp))
+                Text("Timer: 90 seconds", fontFamily = FontFamily.Monospace,
+                    fontSize = 10.sp, color = Ink.amber)
             }
+            Spacer(Modifier.height(8.dp))
         }
 
-        Spacer(Modifier.height(14.dp))
-
-        Content.targets.filter { filter == "ALL" || it.tier == filter }.forEach { t ->
-            val bar = when (t.tier) {
-                "FUNCTION" -> Ink.danger
-                "STRUCTURE" -> Ink.steel
-                else -> Ink.ash
-            }
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(bottom = 8.dp)) {
-                Box(
-                    Modifier
-                        .width(4.dp)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(bar)
-                )
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .padding(start = 8.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(Ink.surface)
-                        .padding(14.dp)
-                ) {
-                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                        Text(t.name, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                        Text("%02d".format(t.n), fontFamily = FontFamily.Monospace,
-                            fontSize = 11.sp, color = bar)
-                    }
-                    Spacer(Modifier.height(5.dp))
-                    Text(t.note, fontSize = 12.sp, lineHeight = 17.sp, color = Ink.muted)
-                }
-            }
-        }
-
-        SectionHead("Five drills")
+        SectionHead("Footwork sequence")
         Sheet {
             listOf(
-                "Call-out — partner calls the name, you hit it.",
-                "Number drill — 1–12, no thinking time.",
-                "Eyes closed — you hit, they tell you what you actually hit.",
-                "Three-hit bursts — opening, real, insurance.",
-                "Hands-up rule — non-hitting hand stays high or the rep doesn't count."
-            ).forEachIndexed { i, d ->
-                Row(Modifier.padding(vertical = 5.dp)) {
-                    Text("${i + 1}", fontFamily = FontFamily.Monospace, fontSize = 11.sp,
-                        color = Ink.amber, modifier = Modifier.width(24.dp))
-                    Text(d, fontSize = 12.sp, lineHeight = 17.sp, color = Ink.muted)
+                "Forward and backward steps — short, quiet steps; keep balance.",
+                "Lateral movement — step, bring the trailing foot with you, regain stance.",
+                "Angle step — move diagonally, then re-establish a comfortable base.",
+                "Exit and reset — create space, look around, and return to neutral posture."
+            ).forEachIndexed { index, line ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Text("${index + 1}.", fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp, color = Ink.amber, modifier = Modifier.weight(0.12f))
+                    Text(line, fontSize = 12.sp, lineHeight = 17.sp,
+                        color = Ink.muted, modifier = Modifier.weight(0.88f))
                 }
             }
         }
 
-        SectionHead("Overrated")
+        SectionHead("Wrestling movement")
         Sheet {
             Text(
-                "Forehead punches. High kicks. Baton to the shoulder. Body shots into a big man's abs. Knife slashes to the torso. One-shot stops.",
+                "Solo stance movement only: maintain a comfortable athletic base, practise short forward, backward and lateral steps, add controlled level changes, and reset. Partner takedowns, throws and live grappling belong in a coached class with mats.",
+                fontSize = 12.sp, lineHeight = 18.sp, color = Ink.muted
+            )
+        }
+
+        SectionHead("Session rules")
+        Sheet {
+            Text(
+                "Use open space or a heavy bag. Do not practise combinations on another person. Keep the pace controlled, maintain balance, and stop if you develop pain, dizziness or loss of coordination.",
                 fontSize = 12.sp, lineHeight = 18.sp, color = Ink.muted
             )
         }
