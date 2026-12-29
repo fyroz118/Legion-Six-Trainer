@@ -100,47 +100,150 @@ private class AnatomyRenderer(initialMode: String, initialPaused: Boolean) : GLS
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
         GLES20.glUseProgram(program)
         val now = System.nanoTime()
-        if (lastTime != 0L && !paused) phase += ((now - lastTime) / 1_000_000_000f) * 1.6f
+        if (lastTime != 0L && !paused) phase += ((now - lastTime) / 1_000_000_000f) * 1.8f
         lastTime = now
-        val wave = if (paused || mode == "RECOVER") 0f else sin(phase) * 0.035f
-        val combat = mode.contains("GUARD") || mode.contains("FOOTWORK")
-        val squat = mode.contains("SQUAT")
-        val jack = mode.contains("JACK")
-        val run = mode.contains("RUN") || mode.contains("MARCH")
-        val armLift = if (jack) 0.85f else if (combat) 0.35f else if (run) 0.18f else 0f
-        val stance = if (combat) 0.23f else if (jack) 0.32f else 0.16f
-        val bodyDrop = if (squat) 0.13f else 0f
-        val bounce = if (run || jack) wave * 1.8f else wave
+        val cycle = (sin(phase) + 1f) * 0.5f
+        val moving = if (paused || mode == "RECOVER") 0f else cycle
+        val squat = mode == "SQUAT"
+        val lunge = mode == "LUNGE"
+        val push = mode == "PUSH_UP"
+        val plank = mode == "PLANK"
+        val sidePlank = mode == "SIDE_PLANK"
+        val bridge = mode == "BRIDGE"
+        val deadBug = mode == "DEAD_BUG"
+        val hinge = mode == "HIP_HINGE"
+        val row = mode == "ROW"
+        val pull = mode == "PULL"
+        val carry = mode == "CARRY"
+        val run = mode == "RUN"
+        val landing = mode == "LANDING"
+        val calf = mode == "CALF_RAISE"
+        val combat = mode == "GUARD_FOOTWORK"
 
-        // Ground shadow and softly shaded body volumes.
-        ellipsoid(0f, 0.015f, 0f, 0.72f, 0.025f, 0.34f, 0.18f, 0.20f, 0.22f)
-        val hipY = 0.92f - bodyDrop + bounce
-        val shoulderY = 1.72f - bodyDrop + bounce
-        ellipsoid(0f, shoulderY - 0.28f, 0f, 0.34f, 0.43f, 0.19f, 0.68f, 0.70f, 0.72f) // rib cage
-        ellipsoid(0f, hipY, 0f, 0.29f, 0.22f, 0.19f, 0.54f, 0.57f, 0.60f) // pelvis
-        ellipsoid(0f, shoulderY + 0.20f, 0f, 0.145f, 0.19f, 0.14f, 0.70f, 0.72f, 0.74f) // neck
-        ellipsoid(0f, shoulderY + 0.48f, 0f, 0.205f, 0.245f, 0.19f, 0.76f, 0.77f, 0.79f) // head
+        // Ground plane and shadow.
+        ellipsoid(0f, 0.015f, 0f, 0.82f, 0.025f, 0.40f, 0.16f, 0.18f, 0.20f)
+
+        if (push || plank || sidePlank) {
+            // Horizontal closed-chain position: head, trunk, pelvis and straight legs.
+            val dip = if (push) moving * 0.13f else 0f
+            val z = if (sidePlank) 0.10f else 0f
+            segment(-0.72f, 0.48f - dip, z, 0.42f, 0.48f - dip, z, 0.235f, 0.19f, 0.68f, 0.70f, 0.72f)
+            ellipsoid(0.58f, 0.55f - dip, z, 0.19f, 0.20f, 0.18f, 0.76f, 0.77f, 0.79f)
+            ellipsoid(-0.28f, 0.48f - dip, z, 0.25f, 0.18f, 0.20f, 0.57f, 0.59f, 0.62f)
+            for (side in listOf(-1f, 1f)) {
+                val footZ = z + side * if (sidePlank) 0.10f else 0.055f
+                segment(-0.68f, 0.47f - dip, footZ, -1.02f, 0.15f, footZ, 0.095f, 0.10f, 0.58f, 0.60f, 0.63f)
+                ellipsoid(-1.05f, 0.12f, footZ, 0.14f, 0.07f, 0.09f, 0.42f, 0.44f, 0.47f)
+                val elbowY = if (push) 0.20f + dip else 0.16f
+                val handY = if (push) 0.12f else 0.14f
+                segment(0.28f, 0.48f - dip, side * 0.16f, 0.28f, elbowY, side * 0.25f, 0.09f, 0.09f, 0.61f, 0.63f, 0.66f)
+                segment(0.28f, elbowY, side * 0.25f, 0.28f, handY, side * 0.28f, 0.075f, 0.075f, 0.65f, 0.67f, 0.70f)
+                ellipsoid(0.28f, handY, side * 0.28f, 0.10f, 0.055f, 0.08f, 0.72f, 0.73f, 0.75f)
+            }
+            return
+        }
+
+        if (bridge || deadBug) {
+            // Supine core position. Bridge alternates hip lift; dead bug alternates opposite limbs.
+            val hipLift = if (bridge) moving * 0.30f else 0.02f
+            segment(-0.68f, 0.34f, 0f, 0.30f, 0.34f + hipLift, 0f, 0.22f, 0.18f, 0.68f, 0.70f, 0.72f)
+            ellipsoid(0.48f, 0.43f, 0f, 0.18f, 0.19f, 0.17f, 0.76f, 0.77f, 0.79f)
+            ellipsoid(-0.34f, 0.32f + hipLift, 0f, 0.24f, 0.18f, 0.18f, 0.58f, 0.60f, 0.63f)
+            for (side in listOf(-1f, 1f)) {
+                val kneeX = if (bridge) -0.12f else -0.05f + side * moving * 0.18f
+                val kneeY = if (bridge) 0.65f else 0.60f + moving * 0.10f
+                segment(-0.40f, 0.32f + hipLift, side * 0.11f, kneeX, kneeY, side * 0.13f, 0.12f, 0.11f, 0.60f, 0.62f, 0.65f)
+                segment(kneeX, kneeY, side * 0.13f, -0.75f, 0.12f, side * 0.14f, 0.10f, 0.10f, 0.57f, 0.59f, 0.62f)
+                val armX = if (deadBug) 0.72f - moving * 0.22f else 0.25f
+                segment(0.20f, 0.38f, side * 0.13f, armX, 0.15f + moving * 0.15f, side * 0.20f, 0.075f, 0.075f, 0.62f, 0.64f, 0.67f)
+            }
+            return
+        }
+
+        // Upright articulated body. Each exercise changes joint locations, not just a label.
+        val bob = if (run || landing || calf) sin(phase * 2f) * 0.10f else 0f
+        val drop = when {
+            squat -> 0.18f + moving * 0.28f
+            lunge -> 0.20f + moving * 0.06f
+            else -> 0f
+        }
+        val lean = when {
+            hinge -> 0.42f
+            row -> 0.12f
+            else -> 0f
+        }
+        val hipX = if (hinge) 0.10f else 0f
+        val hipY = 0.91f - drop + bob
+        val shoulderX = hipX + lean
+        val shoulderY = 1.68f - drop * 0.55f + bob
+        segment(hipX, hipY, 0f, shoulderX, shoulderY, 0f, 0.26f, 0.19f, 0.66f, 0.68f, 0.71f)
+        ellipsoid(hipX, hipY, 0f, 0.29f, 0.22f, 0.19f, 0.56f, 0.58f, 0.61f)
+        ellipsoid(shoulderX, shoulderY - 0.12f, 0f, 0.34f, 0.39f, 0.20f, 0.69f, 0.71f, 0.73f)
+        ellipsoid(shoulderX, shoulderY + 0.25f, 0f, 0.13f, 0.17f, 0.13f, 0.69f, 0.71f, 0.73f)
+        ellipsoid(shoulderX, shoulderY + 0.49f, 0f, 0.20f, 0.23f, 0.18f, 0.77f, 0.78f, 0.80f)
 
         for (side in listOf(-1f, 1f)) {
-            val sx = side * 0.34f
-            ellipsoid(sx, shoulderY - 0.02f, 0f, 0.17f, 0.18f, 0.18f, 0.62f, 0.64f, 0.67f)
-            val elbowX = side * (0.48f + if (jack) 0.12f else 0f)
-            val elbowY = shoulderY - if (combat) 0.12f else 0.24f - armLift * 0.28f
-            val handX = side * (if (combat) 0.29f else 0.53f + if (jack) 0.20f else 0f)
-            val handY = shoulderY - if (combat) -0.12f else 0.48f - armLift * 0.55f
-            segment(sx, shoulderY - 0.02f, 0f, elbowX, elbowY, 0.03f, 0.105f, 0.10f, 0.60f, 0.62f, 0.65f)
-            ellipsoid(elbowX, elbowY, 0.03f, 0.105f, 0.11f, 0.10f, 0.64f, 0.66f, 0.69f)
-            segment(elbowX, elbowY, 0.03f, handX, handY, 0.08f, 0.075f, 0.08f, 0.66f, 0.68f, 0.71f)
-            ellipsoid(handX, handY, 0.08f, 0.085f, 0.105f, 0.065f, 0.72f, 0.73f, 0.75f)
+            val sx = shoulderX + side * 0.30f
+            val armOut = if (combat) 0.18f else 0f
+            val elbowX = when {
+                pull -> shoulderX + side * 0.42f
+                row -> shoulderX + side * 0.24f
+                combat -> shoulderX + side * 0.22f
+                else -> shoulderX + side * (0.48f + armOut)
+            }
+            val elbowY = when {
+                pull -> shoulderY + 0.35f
+                row -> shoulderY - 0.12f
+                combat -> shoulderY - 0.10f
+                else -> shoulderY - 0.28f
+            }
+            val handX = when {
+                pull -> shoulderX + side * 0.38f
+                row -> shoulderX - side * 0.02f
+                combat -> shoulderX - side * 0.04f
+                carry -> shoulderX + side * 0.40f
+                else -> shoulderX + side * 0.52f
+            }
+            val handY = when {
+                pull -> shoulderY + 0.60f
+                row -> shoulderY - 0.12f + moving * 0.10f
+                combat -> shoulderY + 0.08f
+                else -> shoulderY - 0.60f
+            }
+            segment(sx, shoulderY - 0.02f, 0f, elbowX, elbowY, side * 0.03f, 0.105f, 0.10f, 0.61f, 0.63f, 0.66f)
+            ellipsoid(elbowX, elbowY, side * 0.03f, 0.10f, 0.11f, 0.10f, 0.65f, 0.67f, 0.69f)
+            segment(elbowX, elbowY, side * 0.03f, handX, handY, side * 0.08f, 0.075f, 0.08f, 0.66f, 0.68f, 0.71f)
+            ellipsoid(handX, handY, side * 0.08f, 0.085f, 0.10f, 0.065f, 0.73f, 0.74f, 0.76f)
 
-            val kneeX = side * (0.18f + stance)
-            val footX = side * (0.19f + stance + if (combat) 0.12f else 0f)
-            val kneeY = 0.48f - bodyDrop * 0.65f + if (run) side * wave * 0.5f else 0f
-            val footY = 0.12f + if (run) side * wave * 0.28f else 0f
-            segment(side * 0.15f, hipY - 0.05f, 0f, kneeX, kneeY, 0.02f, 0.145f, 0.14f, 0.60f, 0.62f, 0.65f)
-            ellipsoid(kneeX, kneeY, 0.02f, 0.12f, 0.13f, 0.12f, 0.65f, 0.67f, 0.69f)
-            segment(kneeX, kneeY, 0.02f, footX, footY + 0.10f, 0.06f, 0.105f, 0.11f, 0.57f, 0.59f, 0.62f)
-            ellipsoid(footX, footY, 0.14f, 0.12f, 0.075f, 0.22f, 0.40f, 0.43f, 0.47f)
+            val kneeX = when {
+                lunge && side < 0f -> -0.42f
+                lunge -> 0.30f
+                squat -> side * 0.26f
+                run -> side * (0.20f + moving * 0.14f)
+                else -> side * 0.18f
+            }
+            val kneeY = when {
+                squat -> 0.47f - drop * 0.35f
+                lunge -> if (side < 0f) 0.42f else 0.55f
+                run -> 0.50f + side * moving * 0.18f
+                else -> 0.49f
+            }
+            val footX = when {
+                lunge && side < 0f -> -0.58f
+                lunge -> 0.48f
+                run -> kneeX + side * moving * 0.10f
+                else -> side * 0.20f
+            }
+            val footY = when {
+                run -> 0.10f + side * moving * 0.22f
+                landing -> 0.10f + bob
+                calf -> 0.10f + moving * 0.10f
+                else -> 0.10f
+            }
+            segment(hipX + side * 0.14f, hipY - 0.05f, 0f, kneeX, kneeY, side * 0.02f, 0.14f, 0.13f, 0.60f, 0.62f, 0.65f)
+            ellipsoid(kneeX, kneeY, side * 0.02f, 0.12f, 0.13f, 0.12f, 0.65f, 0.67f, 0.69f)
+            segment(kneeX, kneeY, side * 0.02f, footX, footY + 0.10f, side * 0.06f, 0.105f, 0.10f, 0.57f, 0.59f, 0.62f)
+            ellipsoid(footX, footY, side * 0.14f, 0.12f, 0.07f, 0.20f, 0.42f, 0.44f, 0.47f)
         }
     }
 
