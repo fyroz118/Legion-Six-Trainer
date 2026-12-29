@@ -1,6 +1,7 @@
 package ai.venice.legionsix.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -8,14 +9,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.venice.legionsix.data.Kind
 import ai.venice.legionsix.data.Step
+import io.github.sceneview.Scene
+import io.github.sceneview.math.Position
+import io.github.sceneview.node.ModelNode
+import io.github.sceneview.rememberCameraManipulator
+import io.github.sceneview.rememberCameraNode
+import io.github.sceneview.rememberEngine
+import io.github.sceneview.rememberModelLoader
+import io.github.sceneview.rememberNode
+
+private const val HUMAN_MODEL = "models/human-muscle-rig.male.glb"
 
 private fun trainingMode(step: Step): String {
     val t = (step.title + " " + step.detail + " " + step.label.orEmpty()).lowercase()
@@ -30,9 +44,10 @@ private fun trainingMode(step: Step): String {
         t.contains("squat") || t.contains("stand-up") || t.contains("pistol") -> "SQUAT"
         t.contains("deadlift") || t.contains("rdl") || t.contains("hinge") -> "HIP_HINGE"
         t.contains("row") || t.contains("pummell") -> "ROW"
-        t.contains("pull-up") || t.contains("hang") -> "PULL"
+        t.contains("pull-up") || t.contains("chin-up") || t.contains("hang") -> "PULL"
         t.contains("carry") || t.contains("ruck") || t.contains("suitcase") -> "CARRY"
         t.contains("calf raise") -> "CALF_RAISE"
+        t.contains("jumping jack") -> "JUMPING_JACK"
         t.contains("run") || t.contains("jog") || t.contains("walk") || t.contains("march") -> "RUN"
         t.contains("landing") || t.contains("step-off") -> "LANDING"
         t.contains("shadow") || t.contains("stance") || t.contains("footwork") ||
@@ -42,30 +57,106 @@ private fun trainingMode(step: Step): String {
     }
 }
 
+/*
+ * The model is a real skinned anatomical mesh with 118 joints and separate
+ * muscle, bone, tendon and fascia structures. Only exact clips shipped by the
+ * model are selected; unsupported exercises remain a neutral anatomical view
+ * rather than being shown with a misleading animation.
+ */
+private fun clipFor(mode: String): String? = when (mode) {
+    "PUSH_UP" -> "push_up"
+    "PLANK" -> "push_up" // Its first frame is the plank start position; hold it.
+    "SQUAT" -> "squat"
+    "PULL" -> "chin_up"
+    "DEAD_BUG" -> "crunch" // Nearest available floor-core clip; caption identifies the clip.
+    "JUMPING_JACK" -> "jumping_jack"
+    else -> null
+}
+
 @Composable
 fun HumanTrainingDummy(step: Step, paused: Boolean) {
     val mode = trainingMode(step)
-    val isCombat = mode == "GUARD_FOOTWORK"
+    val isRest = step.kind == Kind.REST
+    val clipName = clipFor(mode)
+    val holdAtStart = mode == "PLANK"
+    val engine = rememberEngine()
+    val modelLoader = rememberModelLoader(engine)
+
+    val targetNode = rememberNode(engine) {
+        position = Position(y = 0.90f)
+    }
+    val cameraNode = rememberCameraNode(engine) {
+        position = Position(z = 3.55f)
+        lookAt(targetNode)
+        targetNode.addChildNode(this)
+    }
+    val modelNode = rememberNode(engine) {
+        ModelNode(
+            modelInstance = modelLoader.createModelInstance(assetFileLocation = HUMAN_MODEL),
+            autoAnimate = false,
+            scaleToUnits = 1.78f,
+            centerOrigin = Position(y = -1.0f)
+        )
+    }
+
+    LaunchedEffect(modelNode, clipName, paused, holdAtStart, isRest) {
+        for (index in 0 until modelNode.animationCount) modelNode.stopAnimation(index)
+        if (!isRest && clipName != null) {
+            val index = (0 until modelNode.animationCount).firstOrNull { i ->
+                modelNode.animator.getAnimationName(i).equals(clipName, ignoreCase = true)
+            }
+            if (index != null) {
+                val speed = if (paused || holdAtStart) 0f else 1f
+                modelNode.playAnimation(index, speed = speed, loop = true)
+            }
+        }
+    }
+
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .background(Ink.surface).padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        AnatomicalTrainingModel(
-            mode = mode,
-            paused = paused || step.kind != Kind.WORK,
-            modifier = Modifier.fillMaxWidth().height(220.dp)
+        Box(
+            Modifier.fillMaxWidth().height(230.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color(0xFF10151B))
+        ) {
+            Scene(
+                modifier = Modifier.fillMaxWidth().height(230.dp),
+                engine = engine,
+                modelLoader = modelLoader,
+                cameraNode = cameraNode,
+                cameraManipulator = rememberCameraManipulator(
+                    orbitHomePosition = cameraNode.worldPosition,
+                    targetPosition = targetNode.worldPosition
+                ),
+                childNodes = listOf(targetNode, modelNode)
+            )
+        }
+        Text(
+            "RIGGED HUMAN ANATOMY · 118-JOINT SKELETON",
+            fontFamily = FontFamily.Monospace,
+            fontSize = 9.sp,
+            letterSpacing = 1.1.sp,
+            color = Ink.amber
         )
-        Text(mode.replace('_', ' '), fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp, letterSpacing = 1.5.sp, color = Ink.amber)
         Text(
             when {
-                paused -> "PAUSED — hold position"
-                step.kind == Kind.REST -> "Breathe and recover"
-                isCombat -> "Non-contact stance and footwork demonstration"
-                else -> "3D movement demonstration · follow the exercise title"
+                isRest -> "Rest position"
+                clipName == null -> "Anatomical model · no exact motion clip for this exercise"
+                mode == "DEAD_BUG" -> "Closest available clip: crunch · not a dead-bug demonstration"
+                mode == "PLANK" -> "Plank start pose held"
+                paused -> "Animation paused"
+                else -> "Motion clip: $clipName"
             },
-            fontSize = 11.sp, color = Ink.muted
+            fontSize = 10.sp,
+            color = Ink.muted
+        )
+        Text(
+            "Model: human-muscle-rig © 2026 Robin Neubauer · CC BY 4.0",
+            fontSize = 8.sp,
+            color = Ink.muted
         )
     }
 }
