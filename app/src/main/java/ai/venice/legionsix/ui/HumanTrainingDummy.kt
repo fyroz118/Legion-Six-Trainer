@@ -10,7 +10,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -99,16 +102,25 @@ fun HumanTrainingDummy(step: Step, paused: Boolean) {
         )
     }
 
+    var activeClip by remember(modelNode) { mutableStateOf<String?>(null) }
+
     LaunchedEffect(modelNode, clipName, paused, holdAtStart, isRest) {
-        for (index in 0 until modelNode.animationCount) modelNode.stopAnimation(index)
-        if (!isRest && clipName != null) {
-            val index = (0 until modelNode.animationCount).firstOrNull { i ->
-                modelNode.animator.getAnimationName(i).equals(clipName, ignoreCase = true)
+        val nextClip = if (isRest) null else clipName
+        if (activeClip != nextClip) {
+            activeClip?.let { modelNode.stopAnimation(it) }
+            activeClip = nextClip
+            if (nextClip != null) {
+                modelNode.playAnimation(
+                    nextClip,
+                    speed = if (paused || holdAtStart) 0f else 1f,
+                    loop = true
+                )
             }
-            if (index != null) {
-                val speed = if (paused || holdAtStart) 0f else 1f
-                modelNode.playAnimation(index, speed = speed, loop = true)
-            }
+        } else if (nextClip != null) {
+            modelNode.setAnimationSpeed(
+                nextClip,
+                speed = if (paused || holdAtStart) 0f else 1f
+            )
         }
     }
 
