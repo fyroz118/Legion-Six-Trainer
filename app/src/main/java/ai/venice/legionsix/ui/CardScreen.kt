@@ -55,7 +55,7 @@ fun CardScreen(state: AppState) {
         SectionHead("Kit")
         Sheet {
             Text(
-                "Bamboo lathi, 5–6 ft · 6 tennis balls · sandbag or water cans · rucksack · mat · headlamp · stopwatch · the card · a pen.",
+                "Training mat · heavy bag · hand wraps and gloves for bag work · resistance band · backpack · water cans · stopwatch · training log.",
                 fontSize = 12.sp, lineHeight = 18.sp, color = Ink.muted
             )
         }
