@@ -43,18 +43,13 @@ fun AnatomicalTrainingModel(
 
 private class TrainingModelSurface(
     context: Context,
-    private var mode: String,
-    private var paused: Boolean
+    mode: String,
+    paused: Boolean
 ) : GLSurfaceView(context) {
-    private var anatomyRenderer: AnatomyRenderer? = null
+    private val anatomyRenderer = AnatomyRenderer(mode, paused)
+    init { setRenderer(anatomyRenderer) }
     fun update(newMode: String, isPaused: Boolean) {
-        mode = newMode
-        paused = isPaused
-        queueEvent { anatomyRenderer?.setState(newMode, isPaused) }
-    }
-    override fun setRenderer(renderer: Renderer) {
-        super.setRenderer(renderer)
-        anatomyRenderer = renderer as? AnatomyRenderer
+        queueEvent { anatomyRenderer.setState(newMode, isPaused) }
     }
 }
 
@@ -132,18 +127,18 @@ private class AnatomyRenderer(initialMode: String, initialPaused: Boolean) : GLS
             val elbowY = shoulderY - if (combat) 0.12f else 0.24f - armLift * 0.28f
             val handX = side * (if (combat) 0.29f else 0.53f + if (jack) 0.20f else 0f)
             val handY = shoulderY - if (combat) -0.12f else 0.48f - armLift * 0.55f
-            segment(sx, shoulderY - 0.02f, 0f, elbowX, elbowY, 0.03f, 0.105f, 0.10f, 0.12f, 0.60f, 0.62f, 0.65f)
+            segment(sx, shoulderY - 0.02f, 0f, elbowX, elbowY, 0.03f, 0.105f, 0.10f, 0.60f, 0.62f, 0.65f)
             ellipsoid(elbowX, elbowY, 0.03f, 0.105f, 0.11f, 0.10f, 0.64f, 0.66f, 0.69f)
-            segment(elbowX, elbowY, 0.03f, handX, handY, 0.08f, 0.075f, 0.085f, 0.08f, 0.66f, 0.68f, 0.71f)
+            segment(elbowX, elbowY, 0.03f, handX, handY, 0.08f, 0.075f, 0.08f, 0.66f, 0.68f, 0.71f)
             ellipsoid(handX, handY, 0.08f, 0.085f, 0.105f, 0.065f, 0.72f, 0.73f, 0.75f)
 
             val kneeX = side * (0.18f + stance)
             val footX = side * (0.19f + stance + if (combat) 0.12f else 0f)
             val kneeY = 0.48f - bodyDrop * 0.65f + if (run) side * wave * 0.5f else 0f
             val footY = 0.12f + if (run) side * wave * 0.28f else 0f
-            segment(side * 0.15f, hipY - 0.05f, 0f, kneeX, kneeY, 0.02f, 0.145f, 0.16f, 0.14f, 0.60f, 0.62f, 0.65f)
+            segment(side * 0.15f, hipY - 0.05f, 0f, kneeX, kneeY, 0.02f, 0.145f, 0.14f, 0.60f, 0.62f, 0.65f)
             ellipsoid(kneeX, kneeY, 0.02f, 0.12f, 0.13f, 0.12f, 0.65f, 0.67f, 0.69f)
-            segment(kneeX, kneeY, 0.02f, footX, footY + 0.10f, 0.06f, 0.105f, 0.13f, 0.11f, 0.57f, 0.59f, 0.62f)
+            segment(kneeX, kneeY, 0.02f, footX, footY + 0.10f, 0.06f, 0.105f, 0.11f, 0.57f, 0.59f, 0.62f)
             ellipsoid(footX, footY, 0.14f, 0.12f, 0.075f, 0.22f, 0.40f, 0.43f, 0.47f)
         }
     }
@@ -156,7 +151,7 @@ private class AnatomyRenderer(initialMode: String, initialPaused: Boolean) : GLS
     }
 
     private fun segment(ax: Float, ay: Float, az: Float, bx: Float, by: Float, bz: Float,
-                        radius: Float, r: Float, g: Float, red: Float, green: Float, blue: Float) {
+                        radius: Float, depth: Float, red: Float, green: Float, blue: Float) {
         val dx = bx - ax; val dy = by - ay; val dz = bz - az
         val length = sqrt(dx * dx + dy * dy + dz * dz).coerceAtLeast(0.01f)
         val dot = (dy / length).coerceIn(-1f, 1f)
@@ -167,7 +162,7 @@ private class AnatomyRenderer(initialMode: String, initialPaused: Boolean) : GLS
         Matrix.setIdentityM(model, 0)
         Matrix.translateM(model, 0, (ax + bx) / 2f, (ay + by) / 2f, (az + bz) / 2f)
         if (angle > 0.01f) Matrix.rotateM(model, 0, angle, axisX, axisY, axisZ)
-        Matrix.scaleM(model, 0, radius, length * 0.58f, r)
+        Matrix.scaleM(model, 0, radius, length * 0.58f, depth)
         draw(red, green, blue)
     }
 
