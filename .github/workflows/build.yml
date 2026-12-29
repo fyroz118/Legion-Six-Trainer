@@ -24,31 +24,6 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Fetch CC BY 4.0 rigged human anatomy model
-        run: |
-          mkdir -p app/src/main/assets/models
-          curl --location --fail --retry 3 \
-            "https://github.com/robin38n/human-muscle-rig/releases/download/v1.2.0/human-muscle-rig.male.glb" \
-            --output app/src/main/assets/models/human-muscle-rig.male.glb
-          test -s app/src/main/assets/models/human-muscle-rig.male.glb
-          python3 - <<'PY'
-          import json, struct
-          path = "app/src/main/assets/models/human-muscle-rig.male.glb"
-          with open(path, "rb") as f:
-              magic, version, total = struct.unpack("<4sII", f.read(12))
-              length, kind = struct.unpack("<I4s", f.read(8))
-              doc = json.loads(f.read(length).decode("utf-8"))
-          assert magic == b"glTF" and version == 2, "Not a glTF 2.0 binary"
-          names = [a.get("name", f"animation_{i}") for i, a in enumerate(doc.get("animations", []))]
-          print("Verified rigged GLB. Animation clips:", names)
-          assert doc.get("skins"), "The human model is missing its skin/skeleton"
-          PY
-          cat > app/src/main/assets/THIRD_PARTY_LICENSES.txt <<'EOF'
-          human-muscle-rig © 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
-          Adapted from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/).
-          Source: https://github.com/robin38n/human-muscle-rig
-          EOF
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
