@@ -178,9 +178,15 @@ private class AnatomyRenderer(initialMode: String, initialPaused: Boolean) : GLS
         val shoulderY = 1.68f - drop * 0.55f + bob
         segment(hipX, hipY, 0f, shoulderX, shoulderY, 0f, 0.26f, 0.19f, 0.66f, 0.68f, 0.71f)
         ellipsoid(hipX, hipY, 0f, 0.29f, 0.22f, 0.19f, 0.56f, 0.58f, 0.61f)
-        ellipsoid(shoulderX, shoulderY - 0.12f, 0f, 0.34f, 0.39f, 0.20f, 0.69f, 0.71f, 0.73f)
-        // Dark fitted training suit with subtle segmented chest and shoulder panels.
-        ellipsoid(shoulderX, shoulderY - 0.12f, 0.205f, 0.22f, 0.22f, 0.035f, 0.24f, 0.25f, 0.27f)
+        // Anatomical torso silhouette: trapezius/neck, broad upper chest, tapered waist.
+        segment(shoulderX, shoulderY + 0.18f, 0f, hipX, hipY + 0.10f, 0f, 0.15f, 0.14f, 0.19f, 0.20f, 0.22f)
+        ellipsoid(shoulderX, shoulderY - 0.12f, 0f, 0.36f, 0.40f, 0.205f, 0.69f, 0.71f, 0.73f)
+        // Dark fitted training suit with sculpted pectoral, abdominal and oblique panels.
+        ellipsoid(shoulderX - 0.13f, shoulderY - 0.12f, 0.195f, 0.19f, 0.17f, 0.055f, 0.24f, 0.25f, 0.27f)
+        ellipsoid(shoulderX + 0.13f, shoulderY - 0.12f, 0.195f, 0.19f, 0.17f, 0.055f, 0.24f, 0.25f, 0.27f)
+        ellipsoid(hipX, hipY + 0.24f, 0.17f, 0.20f, 0.23f, 0.045f, 0.22f, 0.23f, 0.25f)
+        ellipsoid(hipX - 0.20f, hipY + 0.05f, 0.02f, 0.12f, 0.20f, 0.13f, 0.18f, 0.19f, 0.21f)
+        ellipsoid(hipX + 0.20f, hipY + 0.05f, 0.02f, 0.12f, 0.20f, 0.13f, 0.18f, 0.19f, 0.21f)
         segment(shoulderX - 0.27f, shoulderY + 0.03f, 0.19f, shoulderX + 0.27f, shoulderY + 0.03f, 0.19f, 0.018f, 0.018f, 0.58f, 0.12f, 0.10f)
         ellipsoid(shoulderX - 0.29f, shoulderY - 0.02f, 0.02f, 0.16f, 0.18f, 0.16f, 0.18f, 0.19f, 0.21f)
         ellipsoid(shoulderX + 0.29f, shoulderY - 0.02f, 0.02f, 0.16f, 0.18f, 0.16f, 0.18f, 0.19f, 0.21f)
@@ -224,9 +230,17 @@ private class AnatomyRenderer(initialMode: String, initialPaused: Boolean) : GLS
                 combat -> shoulderY + 0.08f
                 else -> shoulderY - 0.60f
             }
+            // Deltoid cap and upper-arm/forearm muscle masses follow the joint chain.
+            ellipsoid(sx, shoulderY - 0.03f, side * 0.02f, 0.145f, 0.16f, 0.14f, 0.18f, 0.19f, 0.21f)
             segment(sx, shoulderY - 0.02f, 0f, elbowX, elbowY, side * 0.03f, 0.105f, 0.10f, 0.61f, 0.63f, 0.66f)
+            val upperMidX = (sx + elbowX) * 0.5f
+            val upperMidY = (shoulderY - 0.02f + elbowY) * 0.5f
+            ellipsoid(upperMidX, upperMidY, side * 0.045f, 0.105f, 0.16f, 0.105f, 0.20f, 0.21f, 0.23f)
             ellipsoid(elbowX, elbowY, side * 0.03f, 0.10f, 0.11f, 0.10f, 0.65f, 0.67f, 0.69f)
             segment(elbowX, elbowY, side * 0.03f, handX, handY, side * 0.08f, 0.075f, 0.08f, 0.66f, 0.68f, 0.71f)
+            val foreMidX = (elbowX + handX) * 0.5f
+            val foreMidY = (elbowY + handY) * 0.5f
+            ellipsoid(foreMidX, foreMidY, side * 0.055f, 0.078f, 0.14f, 0.078f, 0.20f, 0.21f, 0.23f)
             ellipsoid(handX, handY, side * 0.08f, 0.085f, 0.10f, 0.065f, 0.73f, 0.74f, 0.76f)
 
             val kneeX = when {
@@ -255,8 +269,14 @@ private class AnatomyRenderer(initialMode: String, initialPaused: Boolean) : GLS
                 else -> 0.10f
             }
             segment(hipX + side * 0.14f, hipY - 0.05f, 0f, kneeX, kneeY, side * 0.02f, 0.14f, 0.13f, 0.60f, 0.62f, 0.65f)
+            val thighMidX = (hipX + side * 0.14f + kneeX) * 0.5f
+            val thighMidY = (hipY - 0.05f + kneeY) * 0.5f
+            ellipsoid(thighMidX, thighMidY, side * 0.045f, 0.15f, 0.22f, 0.13f, 0.20f, 0.21f, 0.23f)
             ellipsoid(kneeX, kneeY, side * 0.02f, 0.12f, 0.13f, 0.12f, 0.65f, 0.67f, 0.69f)
             segment(kneeX, kneeY, side * 0.02f, footX, footY + 0.10f, side * 0.06f, 0.105f, 0.10f, 0.57f, 0.59f, 0.62f)
+            val calfMidX = (kneeX + footX) * 0.5f
+            val calfMidY = (kneeY + footY + 0.10f) * 0.5f
+            ellipsoid(calfMidX, calfMidY, side * 0.07f, 0.105f, 0.17f, 0.10f, 0.19f, 0.20f, 0.22f)
             ellipsoid(footX, footY, side * 0.14f, 0.12f, 0.07f, 0.20f, 0.42f, 0.44f, 0.47f)
         }
     }
@@ -365,8 +385,10 @@ private class AnatomyRenderer(initialMode: String, initialPaused: Boolean) : GLS
             void main() {
                 vec3 light = normalize(vec3(-0.45, 0.8, 0.65));
                 float diffuse = max(dot(normalize(vNormal), light), 0.0);
-                float shade = 0.38 + diffuse * 0.62;
-                gl_FragColor = vec4(uColor * shade, 1.0);
+                float shade = 0.34 + diffuse * 0.66;
+                vec3 halfVector = normalize(light + vec3(0.0, 0.0, 1.0));
+                float highlight = pow(max(dot(normalize(vNormal), halfVector), 0.0), 18.0) * 0.10;
+                gl_FragColor = vec4(uColor * shade + vec3(highlight), 1.0);
             }
         """
     }
