@@ -137,7 +137,7 @@ fun RunnerScreen(vm: AppViewModel, run: RunState) {
                     .clip(RoundedCornerShape(14.dp))
                     .background(Ink.surface)
                     .padding(12.dp),
-                Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Kicker("next")
                 Spacer(Modifier.width(12.dp))
