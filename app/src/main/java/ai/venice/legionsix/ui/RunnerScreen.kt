@@ -95,6 +95,11 @@ fun RunnerScreen(vm: AppViewModel, run: RunState) {
                     Spacer(Modifier.height(10.dp))
                 }
 
+                if (step.kind != Kind.NOTE) {
+                    HumanTrainingDummy(step, run.paused)
+                    Spacer(Modifier.height(14.dp))
+                }
+
                 if (step.secs > 0) {
                     Ring(frac, color = ringColor) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
