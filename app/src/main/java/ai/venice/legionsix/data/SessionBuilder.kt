@@ -184,20 +184,71 @@ object SessionBuilder {
 
     private fun skill(block: Int, week: Int): List<Step> {
         val out = mutableListOf<Step>()
-        if (block == 1) {
-            out += Step(Kind.WORK, "Muay Thai / wrestling — 15 min", Program.mt[week] ?: Program.mt.getValue(1), 900, label = "Skill")
-        } else {
-            val text = (if (block == 2) Program.knife[week] else Program.kdef[week]) ?: "Free work"
+        out += Step(
+            Kind.NOTE,
+            "Skill session",
+            "Non-contact combat-sport conditioning. Use open space or a heavy bag. All combinations are shadowboxing patterns: no partner targets, weapon drills or forceful contact."
+        )
+
+        out += Step(
+            Kind.WORK,
+            "Stance and footwork",
+            "2 min · relaxed stance, short forward/backward steps, lateral steps, then return to stance. Keep balance and breathe.",
+            120,
+            label = "Skill"
+        )
+
+        val combos = listOf(
+            "Combo 1 — jab, cross, reset" to
+                "From a comfortable boxing stance: lead straight, rear straight, bring both hands back to guard, pause and reset your feet. Shadowbox or use a bag; do not strike a person.",
+            "Combo 2 — jab, cross, lead hook, reset" to
+                "Lead straight, rear straight, compact lead hook through a comfortable range, then return to stance. Keep the movement controlled and avoid over-rotating.",
+            "Combo 3 — jab, step out, cross, reset" to
+                "Lead straight, take a small balanced angle step, rear straight into open space or a bag, then recover your stance. Prioritise foot placement over speed.",
+            "Combo 4 — double jab, cross, exit step" to
+                "Two light lead-hand straights, one rear straight, then step away and reset. Keep the sequence smooth and stop if your balance or shoulder position deteriorates."
+        )
+
+        combos.forEachIndexed { index, combo ->
             out += Step(
-                Kind.NOTE,
-                if (block == 2) "Knife discipline" else "Five rules",
-                if (block == 2) "Live hand high and forward. Non-weapon arm bent, elbow in. Every strike ends in guard. Feet move first. Slash to open, thrust to close."
-                else "Distance first. Live hand high. Never reach for the blade. Two-on-one the weapon arm. Break and go."
+                Kind.WORK,
+                combo.first,
+                combo.second,
+                90,
+                set = "${index + 1}/4",
+                label = "Combo"
             )
-            out += Step(Kind.WORK, "${if (block == 2) "Knife" else "Knife defence"} — 15 min", text, 900, label = "Skill")
+            if (index < combos.lastIndex) {
+                out += Step(Kind.REST, "Reset", "Relax the shoulders, breathe and prepare for the next round.", 30)
+            }
         }
-        out += Step(Kind.NOTE, "Lathi — 10 min", "Two minutes each. Slow. Two-handed — one-handed is swinging a stick.")
-        Program.lathi.forEach { out += Step(Kind.WORK, it, "2 min", 120, label = "Lathi") }
+
+        out += Step(
+            Kind.WORK,
+            "Shadowboxing flow",
+            "2 min · choose one of the four combinations, move lightly between repetitions, and reset after every sequence. Smooth technique only.",
+            120,
+            label = "Skill"
+        )
+        out += Step(
+            Kind.WORK,
+            "Wrestling stance movement",
+            "2 min · maintain a comfortable athletic base; practise short forward, backward and lateral steps with controlled level changes. Solo movement only.",
+            120,
+            label = "Skill"
+        )
+        out += Step(
+            Kind.WORK,
+            "Balance and exit footwork",
+            "2 min · step diagonally away, regain a stable stance, scan the space and repeat in both directions without rushing.",
+            120,
+            label = "Skill"
+        )
+        out += Step(
+            Kind.NOTE,
+            "Cooldown",
+            "Walk slowly for one minute. Let breathing settle. Record any discomfort and keep the next session within your current capacity."
+        )
         return out
     }
 }
