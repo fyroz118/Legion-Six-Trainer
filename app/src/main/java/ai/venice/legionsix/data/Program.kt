@@ -131,7 +131,7 @@ object Program {
             )
         ),
         2 to Block(
-            2, "Block two", "Weapon",
+            2, "Block two", "Skill Development",
             mapOf(
                 "push" to listOf(
                     p(1, 2, "Flat push-up", 3, 10),
@@ -211,7 +211,7 @@ object Program {
             )
         ),
         3 to Block(
-            3, "Block three", "Defence",
+            3, "Block three", "Movement & Safety",
             mapOf(
                 "push" to listOf(p(1, 12, "Push-up, maintenance", 2, 8)),
                 "squat" to listOf(p(1, 12, "Rear-foot elevated split squat", 2, 8, per = "leg")),
@@ -248,8 +248,8 @@ object Program {
 
     val names = mapOf(
         "A" to "Strength A", "B" to "Strength B",
-        "skill" to "Skill — Muay Thai / wrestling + lathi",
-        "kdef" to "Skill — knife defence + lathi",
+        "skill" to "Skill — boxing footwork & wrestling movement",
+        "kdef" to "Skill — movement, awareness & exit footwork",
         "aerobic" to "Aerobic", "pressure" to "Pressure day",
         "p1" to "Pressure day 1", "p2" to "Pressure day 2",
         "ruck" to "Ruck", "feet" to "Daily twelve"
