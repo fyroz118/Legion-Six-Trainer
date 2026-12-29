@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "ai.venice.legionsix"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ai.venice.legionsix"
@@ -46,6 +46,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 
-    // Current SceneView Compose renderer with studio lighting and async GLB loading.
-    implementation("io.github.sceneview:sceneview:4.82.1")
+    // SceneView 4.18.0 uses Filament compatible with compileSdk 36.
+    implementation("io.github.sceneview:sceneview:4.18.0")
 }
