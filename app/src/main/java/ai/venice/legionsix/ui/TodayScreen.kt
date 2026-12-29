@@ -91,7 +91,7 @@ fun TodayScreen(vm: AppViewModel, state: AppState) {
                 .background(Ink.surface)
                 .clickable { vm.start("feet") }
                 .padding(16.dp),
-            Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 Modifier
