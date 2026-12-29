@@ -17,22 +17,35 @@ import androidx.compose.ui.unit.sp
 import ai.venice.legionsix.data.Kind
 import ai.venice.legionsix.data.Step
 
+private fun trainingMode(step: Step): String {
+    val t = (step.title + " " + step.detail + " " + step.label.orEmpty()).lowercase()
+    return when {
+        step.kind == Kind.REST -> "RECOVER"
+        listOf("push-up", "pushup", "press-up").any { t.contains(it) } -> "PUSH_UP"
+        t.contains("side plank") -> "SIDE_PLANK"
+        t.contains("plank") || t.contains("brace") || t.contains("hold") -> "PLANK"
+        t.contains("dead bug") || t.contains("chin tuck") || t.contains("neck isometric") -> "DEAD_BUG"
+        t.contains("bridge") -> "BRIDGE"
+        t.contains("squat") || t.contains("stand-up") || t.contains("pistol") -> "SQUAT"
+        t.contains("lunge") || t.contains("split squat") -> "LUNGE"
+        t.contains("deadlift") || t.contains("rdl") || t.contains("hinge") -> "HIP_HINGE"
+        t.contains("row") || t.contains("pummell") -> "ROW"
+        t.contains("pull-up") || t.contains("hang") -> "PULL"
+        t.contains("carry") || t.contains("ruck") || t.contains("suitcase") -> "CARRY"
+        t.contains("calf raise") -> "CALF_RAISE"
+        t.contains("run") || t.contains("jog") || t.contains("walk") || t.contains("march") -> "RUN"
+        t.contains("landing") || t.contains("step-off") -> "LANDING"
+        t.contains("shadow") || t.contains("stance") || t.contains("footwork") ||
+            t.contains("muay") || t.contains("wrestling") || t.contains("lathi") ||
+            t.contains("guard") || t.contains("distance step") -> "GUARD_FOOTWORK"
+        else -> "GENERAL_MOVEMENT"
+    }
+}
+
 @Composable
 fun HumanTrainingDummy(step: Step, paused: Boolean) {
-    val title = step.title.lowercase()
-    val isCombat = listOf("shadow", "guard", "footwork", "stance", "muay", "wrest", "clinch", "spar", "martial", "skill")
-        .any { title.contains(it) } ||
-        step.label.orEmpty().lowercase().let { it.contains("skill") || it.contains("feet") }
-
-    val mode = when {
-        title.contains("squat") || title.contains("stand-up") -> "SQUAT"
-        title.contains("jump") || title.contains("jack") -> "JUMPING JACK"
-        title.contains("run") || title.contains("march") || title.contains("walk") || title.contains("ruck") -> "MARCH / RUN"
-        isCombat -> "GUARD + FOOTWORK"
-        step.kind == Kind.REST -> "RECOVER"
-        else -> "MOVEMENT DEMO"
-    }
-
+    val mode = trainingMode(step)
+    val isCombat = mode == "GUARD_FOOTWORK"
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .background(Ink.surface).padding(10.dp),
@@ -41,24 +54,18 @@ fun HumanTrainingDummy(step: Step, paused: Boolean) {
         AnatomicalTrainingModel(
             mode = mode,
             paused = paused || step.kind != Kind.WORK,
-            modifier = Modifier.fillMaxWidth().height(190.dp)
+            modifier = Modifier.fillMaxWidth().height(220.dp)
         )
-        Text(
-            mode,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 10.sp,
-            letterSpacing = 1.5.sp,
-            color = Ink.amber
-        )
+        Text(mode.replace('_', ' '), fontFamily = FontFamily.Monospace,
+            fontSize = 10.sp, letterSpacing = 1.5.sp, color = Ink.amber)
         Text(
             when {
                 paused -> "PAUSED — hold position"
                 step.kind == Kind.REST -> "Breathe and recover"
-                isCombat -> "Controlled, non-contact movement"
-                else -> "3D anatomical movement guide"
+                isCombat -> "Non-contact stance and footwork demonstration"
+                else -> "3D movement demonstration · follow the exercise title"
             },
-            fontSize = 11.sp,
-            color = Ink.muted
+            fontSize = 11.sp, color = Ink.muted
         )
     }
 }
