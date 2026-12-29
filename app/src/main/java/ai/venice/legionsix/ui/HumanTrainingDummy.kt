@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -19,14 +18,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ai.venice.legionsix.data.Kind
 import ai.venice.legionsix.data.Step
-import io.github.sceneview.Scene
-import io.github.sceneview.math.Position
-import io.github.sceneview.node.ModelNode
+import io.github.sceneview.SceneStage
+import io.github.sceneview.SceneView
 import io.github.sceneview.rememberCameraManipulator
-import io.github.sceneview.rememberCameraNode
-import io.github.sceneview.rememberEngine
-import io.github.sceneview.rememberModelLoader
-import io.github.sceneview.rememberNode
+import io.github.sceneview.rememberModelInstance
 
 private const val HUMAN_MODEL = "models/human-muscle-rig.male.glb"
 
@@ -56,49 +51,10 @@ private fun trainingMode(step: Step): String {
     }
 }
 
-/*
- * The model is a real skinned anatomical mesh with 118 joints and separate
- * muscle, bone, tendon and fascia structures. Only exact clips shipped by the
- * model are selected; unsupported exercises remain a neutral anatomical view
- * rather than being shown with a misleading animation.
- */
-private fun clipFor(mode: String): String? = when (mode) {
-    "PUSH_UP" -> "push_up"
-    "PLANK" -> "push_up" // Its first frame is the plank start position; hold it.
-    "SQUAT" -> "squat"
-    "PULL" -> "chin_up"
-    "DEAD_BUG" -> "crunch" // Nearest available floor-core clip; caption identifies the clip.
-    "JUMPING_JACK" -> "jumping_jack"
-    else -> null
-}
-
 @Composable
 fun HumanTrainingDummy(step: Step, paused: Boolean) {
     val mode = trainingMode(step)
     val isRest = step.kind == Kind.REST
-    val clipName = clipFor(mode)
-    val holdAtStart = mode == "PLANK"
-    val engine = rememberEngine()
-    val modelLoader = rememberModelLoader(engine)
-
-    val targetNode = rememberNode(engine) {
-        position = Position(y = 0.90f)
-    }
-    val cameraNode = rememberCameraNode(engine) {
-        position = Position(z = 3.55f)
-        lookAt(targetNode)
-        targetNode.addChildNode(this)
-    }
-    val modelNode = rememberNode(engine) {
-        ModelNode(
-            modelInstance = modelLoader.createModelInstance(assetFileLocation = HUMAN_MODEL),
-            autoAnimate = true,
-            scaleToUnits = 1.78f,
-            centerOrigin = Position(y = -1.0f)
-        )
-    }
-
-
 
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
@@ -110,17 +66,22 @@ fun HumanTrainingDummy(step: Step, paused: Boolean) {
                 .clip(RoundedCornerShape(14.dp))
                 .background(Color(0xFF10151B))
         ) {
-            Scene(
+            // SceneStage.Studio supplies a visible background, studio lighting,
+            // ground shadow and automatic camera framing. The 2.x scene used
+            // an unlit black viewport and a manually positioned camera.
+            SceneView(
                 modifier = Modifier.fillMaxWidth().height(230.dp),
-                engine = engine,
-                modelLoader = modelLoader,
-                cameraNode = cameraNode,
-                cameraManipulator = rememberCameraManipulator(
-                    orbitHomePosition = cameraNode.worldPosition,
-                    targetPosition = targetNode.worldPosition
-                ),
-                childNodes = listOf(targetNode, modelNode)
-            )
+                stage = SceneStage.Studio,
+                cameraManipulator = rememberCameraManipulator()
+            ) {
+                rememberModelInstance(modelLoader, HUMAN_MODEL)?.let { instance ->
+                    ModelNode(
+                        modelInstance = instance,
+                        scaleToUnits = 1.78f,
+                        autoAnimate = true
+                    )
+                }
+            }
         }
         Text(
             "RIGGED HUMAN ANATOMY · 118-JOINT SKELETON",
@@ -132,13 +93,15 @@ fun HumanTrainingDummy(step: Step, paused: Boolean) {
         Text(
             when {
                 isRest -> "Rest position"
-                clipName == null -> "Anatomical model · no exact motion clip for this exercise"
-                mode == "DEAD_BUG" -> "Closest available clip: crunch · not a dead-bug demonstration"
-                mode == "PLANK" -> "Plank start pose held"
-                paused -> "Animation paused"
-                else -> "Motion clip: $clipName"
+                paused -> "3D model · workout paused"
+                else -> "3D anatomy · built-in model animation"
             },
             fontSize = 10.sp,
+            color = Ink.muted
+        )
+        Text(
+            "Exercise-specific motion mapping is not yet verified.",
+            fontSize = 9.sp,
             color = Ink.muted
         )
         Text(
