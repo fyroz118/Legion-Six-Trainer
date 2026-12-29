@@ -179,8 +179,22 @@ private class AnatomyRenderer(initialMode: String, initialPaused: Boolean) : GLS
         segment(hipX, hipY, 0f, shoulderX, shoulderY, 0f, 0.26f, 0.19f, 0.66f, 0.68f, 0.71f)
         ellipsoid(hipX, hipY, 0f, 0.29f, 0.22f, 0.19f, 0.56f, 0.58f, 0.61f)
         ellipsoid(shoulderX, shoulderY - 0.12f, 0f, 0.34f, 0.39f, 0.20f, 0.69f, 0.71f, 0.73f)
-        ellipsoid(shoulderX, shoulderY + 0.25f, 0f, 0.13f, 0.17f, 0.13f, 0.69f, 0.71f, 0.73f)
-        ellipsoid(shoulderX, shoulderY + 0.49f, 0f, 0.20f, 0.23f, 0.18f, 0.77f, 0.78f, 0.80f)
+        // Dark fitted training suit with subtle segmented chest and shoulder panels.
+        ellipsoid(shoulderX, shoulderY - 0.12f, 0.205f, 0.22f, 0.22f, 0.035f, 0.24f, 0.25f, 0.27f)
+        segment(shoulderX - 0.27f, shoulderY + 0.03f, 0.19f, shoulderX + 0.27f, shoulderY + 0.03f, 0.19f, 0.018f, 0.018f, 0.58f, 0.12f, 0.10f)
+        ellipsoid(shoulderX - 0.29f, shoulderY - 0.02f, 0.02f, 0.16f, 0.18f, 0.16f, 0.18f, 0.19f, 0.21f)
+        ellipsoid(shoulderX + 0.29f, shoulderY - 0.02f, 0.02f, 0.16f, 0.18f, 0.16f, 0.18f, 0.19f, 0.21f)
+
+        // Exposed head, dark hair, red headband, glasses and lower-face covering.
+        ellipsoid(shoulderX, shoulderY + 0.49f, 0f, 0.20f, 0.23f, 0.18f, 1.0f, 0.69f, 0.50f)
+        ellipsoid(shoulderX, shoulderY + 0.64f, -0.005f, 0.205f, 0.12f, 0.18f, 0.035f, 0.035f, 0.04f)
+        ellipsoid(shoulderX, shoulderY + 0.53f, 0.17f, 0.205f, 0.055f, 0.035f, 0.72f, 0.10f, 0.09f)
+        ellipsoid(shoulderX, shoulderY + 0.40f, 0.166f, 0.17f, 0.105f, 0.045f, 0.035f, 0.04f, 0.05f)
+        // Glasses: brow line and two lens frames on the front-facing plane.
+        segment(shoulderX - 0.19f, shoulderY + 0.50f, 0.19f, shoulderX + 0.19f, shoulderY + 0.50f, 0.19f, 0.018f, 0.018f, 0.025f, 0.025f, 0.03f)
+        ellipsoid(shoulderX - 0.09f, shoulderY + 0.50f, 0.19f, 0.085f, 0.055f, 0.018f, 0.08f, 0.09f, 0.10f)
+        ellipsoid(shoulderX + 0.09f, shoulderY + 0.50f, 0.19f, 0.085f, 0.055f, 0.018f, 0.08f, 0.09f, 0.10f)
+        segment(shoulderX - 0.015f, shoulderY + 0.50f, 0.205f, shoulderX + 0.015f, shoulderY + 0.50f, 0.205f, 0.012f, 0.012f, 0.035f, 0.035f, 0.04f)
 
         for (side in listOf(-1f, 1f)) {
             val sx = shoulderX + side * 0.30f
@@ -275,7 +289,14 @@ private class AnatomyRenderer(initialMode: String, initialPaused: Boolean) : GLS
         Matrix.multiplyMM(mvp, 0, projection, 0, scratch, 0)
         GLES20.glUniformMatrix4fv(mvpHandle, 1, false, mvp, 0)
         GLES20.glUniformMatrix4fv(modelHandle, 1, false, model, 0)
-        GLES20.glUniform3f(GLES20.glGetUniformLocation(program, "uColor"), red, green, blue)
+        // Palette: bright warm values are exposed skin, red values are headband/seams,
+        // and the former grey mannequin surfaces become matte black technical fabric.
+        val isSkin = red > 0.90f && green > 0.50f
+        val isAccent = red > 0.50f && green < 0.30f
+        val fabricR = if (red < 0.30f) red else if (isSkin) red else if (isAccent) red else 0.075f
+        val fabricG = if (red < 0.30f) green else if (isSkin) green else if (isAccent) green else 0.085f
+        val fabricB = if (red < 0.30f) blue else if (isSkin) blue else if (isAccent) blue else 0.095f
+        GLES20.glUniform3f(GLES20.glGetUniformLocation(program, "uColor"), fabricR, fabricG, fabricB)
         vertices.position(0)
         GLES20.glVertexAttribPointer(positionHandle, 3, GLES20.GL_FLOAT, false, 24, vertices)
         GLES20.glEnableVertexAttribArray(positionHandle)
