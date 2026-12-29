@@ -9,11 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -96,33 +92,13 @@ fun HumanTrainingDummy(step: Step, paused: Boolean) {
     val modelNode = rememberNode(engine) {
         ModelNode(
             modelInstance = modelLoader.createModelInstance(assetFileLocation = HUMAN_MODEL),
-            autoAnimate = false,
+            autoAnimate = true,
             scaleToUnits = 1.78f,
             centerOrigin = Position(y = -1.0f)
         )
     }
 
-    var activeClip by remember(modelNode) { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(modelNode, clipName, paused, holdAtStart, isRest) {
-        val nextClip = if (isRest) null else clipName
-        if (activeClip != nextClip) {
-            activeClip?.let { modelNode.stopAnimation(it) }
-            activeClip = nextClip
-            if (nextClip != null) {
-                modelNode.playAnimation(
-                    nextClip,
-                    speed = if (paused || holdAtStart) 0f else 1f,
-                    loop = true
-                )
-            }
-        } else if (nextClip != null) {
-            modelNode.setAnimationSpeed(
-                nextClip,
-                speed = if (paused || holdAtStart) 0f else 1f
-            )
-        }
-    }
 
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
