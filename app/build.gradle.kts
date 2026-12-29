@@ -46,6 +46,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 
-    // Filament-backed GLB loader with skeletal animation support.
-    implementation("io.github.sceneview:sceneview:2.3.0")
+    // Current SceneView Compose renderer with studio lighting and async GLB loading.
+    implementation("io.github.sceneview:sceneview:4.82.1")
 }
