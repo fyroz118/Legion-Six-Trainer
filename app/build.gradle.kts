@@ -45,7 +45,4 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-
-    // SceneView 4.18.0 uses Filament compatible with compileSdk 36.
-    implementation("io.github.sceneview:sceneview:4.18.0")
 }
