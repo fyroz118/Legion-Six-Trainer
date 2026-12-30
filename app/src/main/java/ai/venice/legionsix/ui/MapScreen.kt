@@ -74,6 +74,37 @@ fun MapScreen() {
             )
         }
 
+        SectionHead("Weekly skill progression")
+        Sheet {
+            val progression = listOf(
+                "Weeks 1, 3, 5 — boxing stance, straight-punch shadowboxing, balance and guard recovery.",
+                "Weeks 2, 4, 6 — solo wrestling stance, controlled level changes and short directional steps.",
+                "Weeks 7, 9, 11 — boxing footwork with controlled angle steps and varied shadowboxing.",
+                "Weeks 8, 10, 12 — solo wrestling stance transitions, lateral movement and stable level changes."
+            )
+            progression.forEach { line ->
+                Text(line, fontSize = 12.sp, lineHeight = 18.sp, color = Ink.muted)
+                Spacer(Modifier.height(6.dp))
+            }
+            Text("Each skill session uses four 90-second non-contact rounds with 30-second resets, followed by movement practice and cooldown.", fontSize = 12.sp, lineHeight = 18.sp)
+        }
+
+        SectionHead("Pressure-day library")
+        Sheet {
+            val drills = listOf(
+                "Conditioning circuit: wall sit, controlled floor-to-stand, moderate carry, supported hang and low step-downs; three rounds with recovery.",
+                "Intervals: eight controlled 20-second uphill walks or gentle stair efforts, with easy recovery.",
+                "Coordination: soft reaction-ball toss and catch in a clear space.",
+                "Awareness: familiar, public, well-lit route walk; identify exits and safe public places.",
+                "Scenario practice: calm voice, neutral posture, concise boundary, route choice and early disengagement.",
+                "Assessment: non-contact movement rounds, awareness walk and verbal de-escalation rehearsal."
+            )
+            drills.forEach { line ->
+                Text("• $line", fontSize = 12.sp, lineHeight = 18.sp, color = Ink.muted)
+                Spacer(Modifier.height(6.dp))
+            }
+        }
+
         SectionHead("Session rules")
         Sheet {
             Text(
