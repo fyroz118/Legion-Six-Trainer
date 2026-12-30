@@ -116,6 +116,13 @@ object SessionBuilder {
     private fun skill(block: Int, week: Int): List<Step> {
         val out = mutableListOf<Step>()
         out += Step(Kind.NOTE, "Skill session", "Non-contact sport conditioning. Use open space or a heavy bag. Partner drills and sparring require a qualified coach, suitable mats and protective equipment.")
+        val focus = when (week) {
+            1, 3, 5 -> "Boxing movement: relaxed stance, straight-punch shadowboxing, balance and guard recovery."
+            2, 4, 6 -> "Wrestling movement: athletic stance, short level changes, forward/backward/lateral steps. No takedowns."
+            7, 9, 11 -> "Boxing movement: add controlled angle steps and varied footwork while shadowboxing."
+            else -> "Wrestling movement: stance transitions, lateral movement and stable level changes. Solo only."
+        }
+        out += Step(Kind.NOTE, "Week $week focus", focus)
         out += Step(Kind.WORK, "Stance and footwork", "2 min · relaxed stance, short forward/backward steps, lateral steps, then return to stance. Keep balance and breathe.", 120, label = "Skill")
         val combos = listOf(
             "Combo 1 — jab, cross, reset" to "Shadowbox: lead straight, rear straight, return hands to a comfortable guard and reset your feet. No person as a target.",
@@ -123,9 +130,10 @@ object SessionBuilder {
             "Combo 3 — jab, step out, cross, reset" to "Take a small balanced angle step between two shadowboxing straights, then recover your stance.",
             "Combo 4 — double jab, cross, exit step" to "Two light lead-hand straights, one rear straight, then step away and reset. Prioritise balance over speed."
         )
-        combos.forEachIndexed { index, combo ->
+        val selected = if (week % 2 == 0) combos.reversed() else combos
+        selected.forEachIndexed { index, combo ->
             out += Step(Kind.WORK, combo.first, combo.second, 90, set = "${index + 1}/4", label = "Combo")
-            if (index < combos.lastIndex) out += Step(Kind.REST, "Reset", "Relax the shoulders, breathe and prepare for the next round.", 30)
+            if (index < selected.lastIndex) out += Step(Kind.REST, "Reset", "Relax the shoulders, breathe and prepare for the next round.", 30)
         }
         out += Step(Kind.WORK, "Shadowboxing flow", "2 min · choose a simple sequence, move lightly and reset after every repetition. Smooth technique only.", 120, label = "Skill")
         out += Step(Kind.WORK, "Wrestling stance movement", "2 min · comfortable athletic base; short forward, backward and lateral steps with controlled level changes. Solo movement only.", 120, label = "Skill")
