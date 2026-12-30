@@ -27,10 +27,7 @@ object SessionBuilder {
         }
         "pressure" -> pressure(block, week, week % 2 == 0, partner)
         "p1" -> pressure(block, week, true, partner)
-        "p2" -> spar(week) + scenario(week) + listOf(
-            Step(Kind.WORK, "Target map at full speed", "Hands-up rule enforced. Every combination ends in three.", 600, label = "Targets"),
-            Step(Kind.NOTE, "Debrief out loud", "What worked, what didn't, one thing to change.")
-        )
+        "p2" -> pressureTwo(week)
         else -> emptyList()
     }
 
@@ -87,6 +84,12 @@ object SessionBuilder {
         val out = mutableListOf(
             Step(Kind.NOTE, "Pressure day", "Conditioning, balance and awareness. Keep every drill non-contact and stop before technique deteriorates.")
         )
+        val phase = when (week) {
+            in 1..4 -> "Foundation: comfortable range, steady breathing and basic balance."
+            in 5..8 -> "Development: combine controlled carries, low step-downs and direction changes."
+            else -> "Consolidation: maintain form while speaking, scanning the environment and choosing a calm exit."
+        }
+        out += Step(Kind.NOTE, "Pressure-day progression · week $week", phase)
         out += Step(Kind.WORK, "Controlled floor-to-stand", "Stand up smoothly from the floor, then return under control. Use a hand support if needed.", 0, label = "Mobility")
         out += Step(Kind.WORK, "Reaction-ball catch", "Solo: toss a soft ball against a wall and catch the rebound. Keep distance and speed comfortable.", 300, label = "Coordination")
         if (circuit) {
@@ -110,6 +113,27 @@ object SessionBuilder {
         out += Step(Kind.WORK, "Situational-awareness walk", "Walk in a familiar, public, well-lit area. Notice exits, open routes and safe places; do not approach or follow anyone.", 480, label = "Awareness")
         out += Step(Kind.WORK, "Calm exit-planning", "In a familiar building, identify two ordinary exits and describe how you would leave calmly without contact.", 300, label = "Awareness")
         out += Step(Kind.WORK, "De-escalation rehearsal", "Practise a calm voice, non-threatening posture, concise boundary and disengagement. No roleplay involving physical attacks.", 120, label = "Communication")
+        return out
+    }
+
+    private fun pressureTwo(week: Int): List<Step> {
+        val out = mutableListOf(
+            Step(Kind.NOTE, "Pressure day 2", "Non-contact assessment day. Do not simulate assaults, weapon attacks or physical restraint. Use a coach for any contact sport.")
+        )
+        val phase = when (week) {
+            in 1..6 -> "Doorway and wall awareness: keep a comfortable distance, maintain a clear route and practise leaving calmly."
+            in 7..10 -> "De-escalation and route choice: use a calm voice, neutral posture and early disengagement."
+            else -> "Stairs, night-time and crowd planning: use familiar, well-lit routes and avoid isolated or unfamiliar challenge drills."
+        }
+        out += Step(Kind.NOTE, "Scenario focus · week $week", phase)
+        out += Step(Kind.WORK, "Non-contact movement round", "90 s · shadowbox lightly or practise neutral footwork in open space. No partner target.", 90, set = "1/3", label = "Movement")
+        out += Step(Kind.REST, "Recovery", "60 s easy breathing and posture reset.", 60)
+        out += Step(Kind.WORK, "Non-contact movement round", "90 s · repeat at a comfortable pace, prioritising balance and control.", 90, set = "2/3", label = "Movement")
+        out += Step(Kind.REST, "Recovery", "60 s easy breathing and posture reset.", 60)
+        out += Step(Kind.WORK, "Non-contact movement round", "90 s · finish with a controlled exit step and neutral stance.", 90, set = "3/3", label = "Movement")
+        out += Step(Kind.WORK, "Awareness and exit-planning", "5 min · identify ordinary exits, open routes and safe public places in a familiar setting.", 300, label = "Awareness")
+        out += Step(Kind.WORK, "De-escalation rehearsal", "2 min · calm voice, concise boundary, non-threatening posture and disengagement.", 120, label = "Communication")
+        out += Step(Kind.NOTE, "Debrief", "Record what was noticed, the safest exit option and one improvement for next time.")
         return out
     }
 
