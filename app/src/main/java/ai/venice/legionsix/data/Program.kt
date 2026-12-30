@@ -282,11 +282,97 @@ object Program {
         3 to listOf(p(1, 12, "Night ruck, cold", 1, 10, load = "10 kg"))
     )
 
-    // High-risk partner, projectile and weapon material is intentionally not stored in the app.
-    val fall = mapOf<Int, List<Presc>>()
-    val proj = mapOf<Int, List<Presc>>()
-    val crush = mapOf<Int, List<Presc>>()
-    val hide = mapOf<Int, List<Presc>>()
+    val fall: Map<Int, List<Presc>> = mapOf(
+        1 to listOf(
+            p(1, 2, "Sitting breakfall to the side", 1, 10),
+            p(3, 4, "Kneeling breakfall, then standing to the side", 1, 10),
+            p(5, 6, "Standing breakfall, forward and side", 1, 10),
+            p(7, 8, "Fall, immediate roll to feet", 1, 6),
+            p(9, 10, "Concrete standing breakfall", 1, 5),
+            p(11, 12, "Fall with pack on, and fall while pushed", 1, 5)
+        ),
+        2 to listOf(p(1, 12, "Fall while walking, from a push, carrying a bag, roll to feet — concrete", 1, 6)),
+        3 to listOf(p(1, 12, "Concrete falls, plus fall-and-recover under a walking partner", 1, 6))
+    )
+
+    val proj: Map<Int, List<Presc>> = mapOf(
+        1 to listOf(
+            p(1, 3, "Stationary, one thrower, 20 balls — step off the line or arm-block", 1, 20),
+            p(4, 6, "Walking a wall line, one thrower", 1, 20),
+            p(7, 9, "Two throwers alternating — one in hand, one in flight", 1, 20),
+            p(10, 12, "Thrown while talking, checking a phone, carrying a bag", 1, 20)
+        ),
+        2 to listOf(p(1, 12, "Two throwers, then thrown from behind and from the side", 1, 20)),
+        3 to listOf(p(1, 12, "Two throwers, unpredictable", 1, 20))
+    )
+
+    val crush: Map<Int, List<Presc>> = mapOf(
+        1 to listOf(
+            p(1, 4, "Solo — doorway brace, arms up on the frame, breathe against it", 3, 30, timed = true),
+            p(5, 8, "Partner — leaning on your upper back against a wall", 3, 40, timed = true),
+            p(9, 12, "Partner — progressive load plus the drift drill", 3, 60, timed = true)
+        ),
+        2 to listOf(p(1, 12, "Partner — 60–90 s, progressive, with drift", 3, 75, timed = true)),
+        3 to listOf(p(1, 12, "Partner — progressive crush with drift, plus seated crush", 3, 60, timed = true))
+    )
+
+    val hide: Map<Int, List<Presc>> = mapOf(
+        1 to listOf(
+            p(1, 4, "Static hide, eyes up, count exits", 1, 300, timed = true),
+            p(5, 8, "Static hide", 1, 600, timed = true),
+            p(9, 12, "Static hide", 1, 900, timed = true)
+        ),
+        2 to listOf(p(1, 12, "Static hide, eyes up, exits counted", 1, 900, timed = true)),
+        3 to listOf(
+            p(1, 4, "Static hide, alone, dark", 1, 1200, timed = true),
+            p(5, 8, "Static hide, alone, dark", 1, 1800, timed = true),
+            p(9, 12, "Static hide, alone, dark, unfamiliar", 1, 2700, timed = true)
+        )
+    )
+
+    val mt = mapOf(
+        1 to "Stance, footwork, teep, straight, hook — shadow, 30 s rounds",
+        3 to "Stance, footwork, teep, straight, hook — shadow, 30 s rounds",
+        5 to "Stance, footwork, teep, straight, hook — shadow, 30 s rounds",
+        7 to "Above plus clinch entry, underhook, collar tie",
+        9 to "Above plus clinch entry, underhook, collar tie",
+        11 to "Above plus clinch entry, underhook, collar tie",
+        2 to "Wrestling stance, penetration step, single-leg, sprawl",
+        4 to "Wrestling stance, penetration step, single-leg, sprawl",
+        6 to "Wrestling stance, penetration step, single-leg, sprawl",
+        8 to "Above plus pummelling, wall work — back to wall, fight the underhook",
+        10 to "Above plus pummelling, wall work",
+        12 to "Above plus pummelling, wall work"
+    )
+
+    val knife = mapOf(
+        1 to "Forward and ice-pick grip, guard, four slash angles to the air, 30 s rounds",
+        2 to "Same, plus defanging — slashes at a hanging cord or gloved hand",
+        3 to "Thrusts — throat, liver, groin — from the guard, no wind-up",
+        4 to "Slash-thrust-slash sequences, 3 × 45 s",
+        6 to "Against a padded arm: slash, thrust, recover, 1 min rounds",
+        7 to "Against a padded arm: slash, thrust, recover, 1 min rounds",
+        10 to "Knife v knife — both armed, defang first",
+        11 to "Knife v knife — both armed, defang first",
+        12 to "Knife v empty hand — his job is to take it, yours to keep it"
+    )
+
+    val kdef = mapOf(
+        1 to "Shadow: distance step, live hand, retreat. No contact",
+        2 to "Partner with trainer, slow: parry the thrust outward, cover the slash, step off-line",
+        3 to "Two-on-one: trap the forearm against your chest, strip, go. 60%",
+        4 to "Thrust or slash, called by the partner, you pick the answer",
+        6 to "Add the second attack — he re-attacks as you break",
+        7 to "Wall and corner versions: no retreat available",
+        10 to "Night, headlamp only",
+        11 to "Unscripted: he does whatever, you survive 45 s",
+        12 to "Full mixed defence, unscripted"
+    )
+
+    val lathi = listOf(
+        "Grip and guard", "Angle one from the guard", "Angle two from the guard",
+        "Step-and-drive into the strike", "Recovery to guard"
+    )
 
     fun pick(list: List<Presc>, week: Int): Presc =
         list.firstOrNull { week in it.from..it.to } ?: list.last()
