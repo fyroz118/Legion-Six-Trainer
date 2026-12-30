@@ -84,171 +84,56 @@ object SessionBuilder {
     }
 
     private fun pressure(block: Int, week: Int, circuit: Boolean, partner: Boolean): List<Step> {
-        val solo = !partner
-        val out = mutableListOf(Step(Kind.NOTE, "Pressure day", "Fixed order. Do not rearrange it."))
-
-        val f = Program.pick(Program.fall.getValue(block), week)
-        out += Step(Kind.NOTE, "Falling — 5 min", "${f.name} · ${f.reps} reps. Chin to chest, slap the ground with a flat arm, exhale on contact.")
-        out += Step(Kind.WORK, f.name, "${f.reps} reps", 0, label = "Falling")
-
-        val pj = Program.pick(Program.proj.getValue(block), week)
-        out += Step(
-            Kind.WORK,
-            if (solo) "Wall-ball throws and rebound catch-step" else pj.name,
-            "Score out loud, out of 20", 300, label = "Projectiles"
+        val out = mutableListOf(
+            Step(Kind.NOTE, "Pressure day", "Conditioning, balance and awareness. Keep every drill non-contact and stop before technique deteriorates.")
         )
-
-        val cr = Program.pick(Program.crush.getValue(block), week)
-        val crushText = if (solo) "Doorway brace — arms up on the frame, breathe against it" else cr.name
-        val sets = if (solo) 3 else cr.sets
-        for (i in 1..sets) {
-            out += Step(
-                Kind.WORK, crushText,
-                "${cr.reps} s. Arms up before compression, chin down, one leg back, breathe out against the load, look for the drift.",
-                cr.reps, set = "$i/$sets", label = "Crush"
-            )
-            if (i < sets) out += Step(Kind.REST, "Rest", "Shake the arms out.", 45)
-        }
-
+        out += Step(Kind.WORK, "Controlled floor-to-stand", "Stand up smoothly from the floor, then return under control. Use a hand support if needed.", 0, label = "Mobility")
+        out += Step(Kind.WORK, "Reaction-ball catch", "Solo: toss a soft ball against a wall and catch the rebound. Keep distance and speed comfortable.", 300, label = "Coordination")
         if (circuit) {
-            val rounds = if (solo) 4 else 3
-            out += Step(
-                Kind.NOTE, "Pressure circuit — $rounds rounds",
-                "30 s wall sit, 10 stand-ups, 40 m carry, 20 s dead hang, 10 step-offs, 30 s doorway brace. 60 s between rounds."
-            )
+            val rounds = 3
+            out += Step(Kind.NOTE, "Conditioning circuit — $rounds rounds", "30 s wall sit · 10 controlled stand-ups · 40 m carry · 20 s supported hang · 8 low step-downs. Rest 60–90 s between rounds.")
             for (r in 1..rounds) {
                 out += Step(Kind.WORK, "Wall sit", "30 s", 30, set = "$r/$rounds", label = "Circuit")
-                out += Step(Kind.WORK, "10 stand-ups", "From the floor, no hands", 0, set = "$r/$rounds", label = "Circuit")
-                out += Step(Kind.WORK, "40 m carry", "Loaded", 0, set = "$r/$rounds", label = "Circuit")
-                out += Step(Kind.WORK, "Dead hang", "20 s", 20, set = "$r/$rounds", label = "Circuit")
-                out += Step(Kind.WORK, "10 step-offs", "Stick each landing", 0, set = "$r/$rounds", label = "Circuit")
-                out += Step(Kind.WORK, "Doorway brace", "30 s", 30, set = "$r/$rounds", label = "Circuit")
-                if (r < rounds) out += Step(Kind.REST, "Rest 60 s", "Breathe. Then again.", 60)
+                out += Step(Kind.WORK, "Floor-to-stand", "10 controlled repetitions", 0, set = "$r/$rounds", label = "Circuit")
+                out += Step(Kind.WORK, "Carry", "40 m · moderate load", 0, set = "$r/$rounds", label = "Circuit")
+                out += Step(Kind.WORK, "Supported hang", "20 s; feet-assisted if needed", 20, set = "$r/$rounds", label = "Circuit")
+                out += Step(Kind.WORK, "Low step-down", "8 controlled repetitions", 0, set = "$r/$rounds", label = "Circuit")
+                if (r < rounds) out += Step(Kind.REST, "Rest", "60–90 s. Resume only when breathing is controlled.", 90)
             }
         } else {
-            out += Step(Kind.NOTE, "Intervals", "8 × 20 s ${if (solo) "stairs" else "hill or stair"}, walk down. 60 s between.")
+            out += Step(Kind.NOTE, "Aerobic intervals", "8 × 20 s brisk uphill walk or gentle stair climb. Walk easily for 60–90 s between efforts. No maximal sprinting.")
             for (i in 1..8) {
-                out += Step(Kind.WORK, "${if (solo) "Stairs" else "Hill"} ×20 s", "Hard, not maximal", 20, set = "$i/8", label = "Intervals")
-                out += Step(Kind.REST, "Walk down", "60 s", 60)
+                out += Step(Kind.WORK, "Brisk incline effort", "20 s at controlled effort", 20, set = "$i/8", label = "Intervals")
+                out += Step(Kind.REST, "Easy recovery", "60–90 s", 75)
             }
         }
-
-        val hd = Program.pick(Program.hide.getValue(block), week)
-        out += Step(Kind.WORK, hd.name, "Corner or doorway, eyes up, count exits, breathe 4 in / 6 out", hd.reps, label = "Hide")
-        out += Step(Kind.WORK, "Recce under load", "Walk the immediate area talking out loud — exits, shutters, crowd temperature", 480, label = "Recce")
-        if (block > 1) out += Step(Kind.WORK, "Target-map drill", "Call-out, number drill, three-hit bursts. Hands-up rule enforced.", 600, label = "Targets")
-        return out
-    }
-
-    private fun spar(week: Int): List<Step> {
-        val fmt = when {
-            week >= 12 -> "Alternating rounds: MT, wrestling, mixed"
-            week == 11 -> "Wrestling from the wall — back to wall, escape"
-            week == 10 -> "Muay Thai — hands, teep, knees in clinch, 60%"
-            week == 8 -> "Wrestling, pummelling only"
-            week == 7 -> "Muay Thai — hands and teep, 60%"
-            else -> "Muay Thai, hands only, 50%"
-        }
-        val rounds = if (week >= 10) 3 else 2
-        val out = mutableListOf(
-            Step(Kind.NOTE, "Sparring", "$fmt. $rounds rounds of 90 s, 60 s rest. Controlled, not competitive. Someone lands clean and you reset.")
-        )
-        for (i in 1..rounds) {
-            out += Step(Kind.WORK, "Round $i", fmt, 90, set = "$i/$rounds", label = "Spar")
-            out += Step(Kind.REST, "Rest 60 s", "Breathe. Nobody wins a round.", 60)
-        }
-        return out
-    }
-
-    private fun scenario(week: Int): List<Step> {
-        val list = when {
-            week >= 11 -> listOf(
-                "Stairs — retreat down, don't turn your back",
-                "Night — headlamp on, they come from the dark side",
-                "Crowd walk — narrow passage, jostling, one grab attempt",
-                "De-escalation — two minutes of talking him down"
-            )
-            week >= 7 -> listOf(
-                "Doorway — you're in a frame, they push through. Arms up before the squeeze",
-                "Wall — back to a wall, crowd pressing, find the drift",
-                "De-escalation — two minutes, hands up, no strike"
-            )
-            else -> listOf("Doorway", "Wall")
-        }
-        val out = mutableListOf(
-            Step(Kind.NOTE, "Scenario", "Partner-driven, no choreography. They set the problem, you solve it. Debrief out loud: what would have killed me.")
-        )
-        list.forEach { out += Step(Kind.WORK, it, "10–15 min", 0, label = "Scenario") }
+        out += Step(Kind.WORK, "Situational-awareness walk", "Walk in a familiar, public, well-lit area. Notice exits, open routes and safe places; do not approach or follow anyone.", 480, label = "Awareness")
+        out += Step(Kind.WORK, "Calm exit-planning", "In a familiar building, identify two ordinary exits and describe how you would leave calmly without contact.", 300, label = "Awareness")
+        out += Step(Kind.WORK, "De-escalation rehearsal", "Practise a calm voice, non-threatening posture, concise boundary and disengagement. No roleplay involving physical attacks.", 120, label = "Communication")
         return out
     }
 
     private fun skill(block: Int, week: Int): List<Step> {
         val out = mutableListOf<Step>()
-        out += Step(
-            Kind.NOTE,
-            "Skill session",
-            "Non-contact combat-sport conditioning. Use open space or a heavy bag. All combinations are shadowboxing patterns: no partner targets, weapon drills or forceful contact."
-        )
-
-        out += Step(
-            Kind.WORK,
-            "Stance and footwork",
-            "2 min · relaxed stance, short forward/backward steps, lateral steps, then return to stance. Keep balance and breathe.",
-            120,
-            label = "Skill"
-        )
-
+        out += Step(Kind.NOTE, "Skill session", "Non-contact sport conditioning. Use open space or a heavy bag. Partner drills and sparring require a qualified coach, suitable mats and protective equipment.")
+        out += Step(Kind.WORK, "Stance and footwork", "2 min · relaxed stance, short forward/backward steps, lateral steps, then return to stance. Keep balance and breathe.", 120, label = "Skill")
         val combos = listOf(
-            "Combo 1 — jab, cross, reset" to
-                "From a comfortable boxing stance: lead straight, rear straight, bring both hands back to guard, pause and reset your feet. Shadowbox or use a bag; do not strike a person.",
-            "Combo 2 — jab, cross, lead hook, reset" to
-                "Lead straight, rear straight, compact lead hook through a comfortable range, then return to stance. Keep the movement controlled and avoid over-rotating.",
-            "Combo 3 — jab, step out, cross, reset" to
-                "Lead straight, take a small balanced angle step, rear straight into open space or a bag, then recover your stance. Prioritise foot placement over speed.",
-            "Combo 4 — double jab, cross, exit step" to
-                "Two light lead-hand straights, one rear straight, then step away and reset. Keep the sequence smooth and stop if your balance or shoulder position deteriorates."
+            "Combo 1 — jab, cross, reset" to "Shadowbox: lead straight, rear straight, return hands to a comfortable guard and reset your feet. No person as a target.",
+            "Combo 2 — jab, cross, lead hook, reset" to "Add a compact lead hook through a comfortable range. Keep movement controlled and avoid over-rotation.",
+            "Combo 3 — jab, step out, cross, reset" to "Take a small balanced angle step between two shadowboxing straights, then recover your stance.",
+            "Combo 4 — double jab, cross, exit step" to "Two light lead-hand straights, one rear straight, then step away and reset. Prioritise balance over speed."
         )
-
         combos.forEachIndexed { index, combo ->
-            out += Step(
-                Kind.WORK,
-                combo.first,
-                combo.second,
-                90,
-                set = "${index + 1}/4",
-                label = "Combo"
-            )
-            if (index < combos.lastIndex) {
-                out += Step(Kind.REST, "Reset", "Relax the shoulders, breathe and prepare for the next round.", 30)
-            }
+            out += Step(Kind.WORK, combo.first, combo.second, 90, set = "${index + 1}/4", label = "Combo")
+            if (index < combos.lastIndex) out += Step(Kind.REST, "Reset", "Relax the shoulders, breathe and prepare for the next round.", 30)
         }
-
-        out += Step(
-            Kind.WORK,
-            "Shadowboxing flow",
-            "2 min · choose one of the four combinations, move lightly between repetitions, and reset after every sequence. Smooth technique only.",
-            120,
-            label = "Skill"
-        )
-        out += Step(
-            Kind.WORK,
-            "Wrestling stance movement",
-            "2 min · maintain a comfortable athletic base; practise short forward, backward and lateral steps with controlled level changes. Solo movement only.",
-            120,
-            label = "Skill"
-        )
-        out += Step(
-            Kind.WORK,
-            "Balance and exit footwork",
-            "2 min · step diagonally away, regain a stable stance, scan the space and repeat in both directions without rushing.",
-            120,
-            label = "Skill"
-        )
-        out += Step(
-            Kind.NOTE,
-            "Cooldown",
-            "Walk slowly for one minute. Let breathing settle. Record any discomfort and keep the next session within your current capacity."
-        )
+        out += Step(Kind.WORK, "Shadowboxing flow", "2 min · choose a simple sequence, move lightly and reset after every repetition. Smooth technique only.", 120, label = "Skill")
+        out += Step(Kind.WORK, "Wrestling stance movement", "2 min · comfortable athletic base; short forward, backward and lateral steps with controlled level changes. Solo movement only.", 120, label = "Skill")
+        out += Step(Kind.WORK, "Balance and exit footwork", "2 min · step diagonally away, regain a stable stance, scan the space and repeat in both directions.", 120, label = "Skill")
+        if (block == 3) {
+            out += Step(Kind.WORK, "Awareness and disengagement", "Practise creating distance, keeping a clear route to an exit and leaving early. No weapon or disarming practice.", 180, label = "Safety")
+        }
+        out += Step(Kind.NOTE, "Cooldown", "Walk slowly for one minute. Let breathing settle. Record discomfort and keep the next session within current capacity.")
         return out
     }
 }
